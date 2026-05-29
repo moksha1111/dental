@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <title>Bright — Smile bright.</title>
+    <meta
+      name="description"
+      content="A modern dental clinic. Gentle care, clean tools, brighter smiles."
+    />
+  </head>
+  <body class="bg-cloud text-ink dark:bg-ink dark:text-cloud antialiased">
+    <!-- Inline blocking script — runs before first paint.
+         1. Applies dark theme if the user previously chose it (no flash).
+         2. Strips any `#anchor` hash from the URL so a reload after the user
+            clicked a nav link (e.g. #anatomy) doesn't auto-jump to that
+            section. We use replaceState so the back button isn't polluted.
+         3. Disables the browser's scroll-restoration and snaps to the top
+            at every key lifecycle event so a reload reliably lands at the
+            top of the page even on slow first paint. -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('bright-theme');
+          if (stored === 'dark') document.documentElement.classList.add('dark');
+        } catch (_) { /* localStorage unavailable — stay on light default */ }
+
+        // Strip URL hash before the browser tries to scroll to it. The hash
+        // takes precedence over scrollRestoration in all browsers, so this
+        // is the line that actually fixes "reload jumps to last section".
+        if (window.location.hash) {
+          history.replaceState(
+            null,
+            '',
+            window.location.pathname + window.location.search
+          );
+        }
+
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+        // Multi-stage snap-to-top — catches each browser's quirks. Inline,
+        // DOMContentLoaded, and window.load all fire at different stages of
+        // page hydration; the browser may also queue a final restoration
+        // once layout settles on a tall page.
+        var snap = function () { window.scrollTo(0, 0); };
+        snap();
+        document.addEventListener('DOMContentLoaded', snap, { once: true });
+        window.addEventListener('load', snap, { once: true });
+      })();
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
